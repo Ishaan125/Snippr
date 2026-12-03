@@ -12,8 +12,8 @@ export async function POST(request: Request) {
     const description = String(body?.description || "").trim();
     const code = String(body?.code || "").trim();
     const language = String(body?.language || "").trim();
-    const featured = Boolean(body?.featured);
-    const verified = Boolean(body?.verified);
+    const featured = false;
+    const verified = false;
 
     if (!title || !description || !code || !language) {
       return NextResponse.json(

@@ -1,8 +1,9 @@
 import { GET as getSnippetsRoute } from "@/app/api/snippets/route";
+import { filterSnippetsByQuery } from "@/lib/snippet-search";
 import type { Snippet } from "@/types/snippet";
 
 async function getSnippetRecords(): Promise<Snippet[]> {
-  const response = await getSnippetsRoute();
+  const response = await getSnippetsRoute(new Request("http://localhost/api/snippets"));
   const payload = await response.json();
   const records = payload.data as Array<Record<string, unknown>>;
 
@@ -25,17 +26,7 @@ export async function getPopularSnippets() {
 
 export async function searchSnippets(query: string) {
   const snippets = await getSnippetRecords();
-  const normalizedQuery = query.trim().toLowerCase();
-
-  if (!normalizedQuery) {
-    return snippets;
-  }
-
-  return snippets.filter((snippet) => {
-    const haystack = [snippet.title, snippet.description, snippet.language, snippet.code]
-      .join(" ").toLowerCase();
-    return haystack.includes(normalizedQuery);
-  });
+  return filterSnippetsByQuery(snippets, query);
 }
 
 export async function getSnippetBySlug(slug: string) {

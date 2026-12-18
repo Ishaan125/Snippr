@@ -53,6 +53,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - `npm run build` - create a production build
 - `npm run start` - run the production server
 - `npm run lint` - run ESLint
+- `npm run snippr -- get` - list verified snippets
+- `npm run snippr -- get <slug>` - fetch one verified snippet by slug
+- `npm run snippr -- get --search "<query>"` - search verified snippets by title, description, language, or code
+- `npm run snippr -- post <snippet.json>` - submit a snippet for review
 
 ## Project Structure
 
@@ -63,7 +67,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## API
 
-- `GET /api/snippets` - returns verified snippets
+- `GET /api/snippets` - returns verified snippets; pass `?slug=<slug>` to fetch one or `?q=<query>` to search
 - `POST /api/snippets` - creates a new snippet entry
 
 ## Notes

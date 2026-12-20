@@ -34,7 +34,11 @@ export async function POST(request: Request) {
   } 
   catch (error) {
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Unknown error", hint: (error as any).hint ?? null },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
+        hint: typeof error === "object" && error !== null && "hint" in error ? error.hint : null,
+      },
       { status: 500 }
     );
   }
@@ -83,7 +87,11 @@ export async function GET(request: Request) {
   }
   catch (error) {
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Unknown error", hint: (error as any).hint ?? null },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
+        hint: typeof error === "object" && error !== null && "hint" in error ? error.hint : null,
+      },
       { status: 500 }
     );
   }

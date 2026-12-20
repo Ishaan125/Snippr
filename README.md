@@ -58,6 +58,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - `npm run snippr -- get --search "<query>"` - search verified snippets by title, description, language, or code
 - `npm run snippr -- post <snippet.json>` - submit a snippet for review
 
+## Continuous integration
+
+GitHub Actions runs ESLint and a TypeScript check on pull requests and pushes to `main`. Vercel handles production builds and deployments.
+
 ## Project Structure
 
 - `app/` - app routes, pages, and API handlers

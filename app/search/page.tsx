@@ -42,7 +42,7 @@ export default async function SearchPage({searchParams,}: {searchParams: Promise
                     {" "}
                     for{" "}
                     <span className="font-semibold text-zinc-900">
-                      "{q}"
+                      &quot;{q}&quot;
                     </span>
                   </>
                 )}
@@ -88,9 +88,9 @@ export default async function SearchPage({searchParams,}: {searchParams: Promise
             </h2>
 
             <p className="mt-4 text-zinc-400">
-              We couldn't find anything matching{" "}
+              We couldn&apos;t find anything matching{" "}
               <span className="font-medium text-white">
-                "{q}"
+                &quot;{q}&quot;
               </span>
               .
             </p>

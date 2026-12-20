@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react'
-import { Bookmark, BookmarkCheck } from 'lucide-react'
+import { Bookmark } from 'lucide-react'
 
 export function FavoriteButton({ snippetId, initialFavorited = false }: { snippetId: number; initialFavorited?: boolean }) {
   const [isSaving, setIsSaving] = useState(false)

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
 import { filterSnippetsByQuery } from "@/lib/snippet-search";
+import { snippetRateLimit } from "@/lib/rate-limit";
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -8,6 +9,28 @@ function slugify(value: string) {
 
 export async function POST(request: Request) {
   try {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const { success, limit, remaining, reset } = await snippetRateLimit.limit(`ip:${ip}`);
+
+    if (!success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Too many submissions. Please try again later.",
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(
+              Math.max(1, Math.ceil((reset - Date.now()) / 1000))
+            ),
+            "X-RateLimit-Limit": String(limit),
+            "X-RateLimit-Remaining": String(remaining),
+          },
+        }
+      );
+    }
+
     const body = await request.json();
     const title = String(body?.title || "").trim();
     const description = String(body?.description || "").trim();

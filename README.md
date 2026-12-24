@@ -57,6 +57,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - `npm run snippr -- get <slug>` - fetch one verified snippet by slug
 - `npm run snippr -- get --search "<query>"` - search verified snippets by title, description, language, or code
 - `npm run snippr -- post <snippet.json>` - submit a snippet for review
+- `npm install -g snippr-cli` - install the Snippr CLI
 
 ## Continuous integration
 

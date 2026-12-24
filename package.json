@@ -1,7 +1,27 @@
 {
-  "name": "snippr",
-  "version": "0.1.0",
-  "private": true,
+  "name": "snippr-cli",
+  "version": "1.0.0",
+  "description": "Command-line tools for listing and submitting Snippr snippets",
+  "type": "module",
+  "bin": {
+    "snippr": "bin/snippr.mjs"
+  },
+  "files": [
+    "bin/snippr.mjs",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ishaan125/Snippr.git"
+  },
+  "keywords": [
+    "snippr",
+    "snippets",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

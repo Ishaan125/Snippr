@@ -8,6 +8,8 @@ import { SignInForm } from "@/components/Form";
 import { getCurrentUser } from "@/lib/supabase-auth";
 import { signOut } from "@/app/auth/actions";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const popularSnippets = await getPopularSnippets();
   const user = await getCurrentUser();

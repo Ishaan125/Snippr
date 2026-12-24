@@ -1,38 +1,79 @@
-import { GET as getSnippetsRoute } from "@/app/api/snippets/route";
 import { filterSnippetsByQuery } from "@/lib/snippet-search";
 import { Redis } from "@upstash/redis";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { Snippet } from "@/types/snippet";
+import{ NextResponse } from "next/server";
 
 const POPULAR_SNIPPETS_CACHE_KEY = "popular_snippets";
 
-async function getSnippetRecords(): Promise<Snippet[]> {
-  const response = await getSnippetsRoute(new Request("http://localhost/api/snippets"));
-  const payload = await response.json();
-  const records = payload.data as Array<Record<string, unknown>>;
+export async function getSnippetsRoute(request: Request) {
+  try {
+    const supabase = getSupabaseClient();
+    const searchParams = new URL(request.url).searchParams;
+    const slug = searchParams.get("slug");
+    const searchQuery = searchParams.get("q");
 
-  return records.map((record) => ({
-    id: Number(record.id ?? 0),
-    slug: String(record.slug ?? ""),
-    title: String(record.title ?? ""),
-    description: String(record.description ?? ""),
-    language: String(record.language ?? ""),
-    code: String(record.code ?? ""),
-    featured: Boolean(record.featured ?? false),
-  }))
-  .filter((snippet) => snippet.slug && snippet.title && snippet.code);
+    if (slug !== null && !slug.trim()) {
+      return NextResponse.json({ success: false, error: "Slug cannot be empty." }, { status: 400 });
+    }
+
+    if (searchQuery !== null && !searchQuery.trim()) {
+      return NextResponse.json({ success: false, error: "Search query cannot be empty." }, { status: 400 });
+    }
+
+    if (slug && searchQuery !== null) {
+      return NextResponse.json({ success: false, error: "Use either slug or q, not both." }, { status: 400 });
+    }
+
+    let query = supabase.from("Snippets").select("*").order("id", { ascending: false }).eq("verified", true);
+
+    if (slug) {
+      query = query.eq("slug", slug).limit(1);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+
+    if (slug && !data?.length) {
+      return NextResponse.json({ success: false, error: "Snippet not found." }, { status: 404 });
+    }
+
+    const snippets = data ?? [];
+    return NextResponse.json({
+      success: true,
+      data: searchQuery ? filterSnippetsByQuery(snippets, searchQuery) : snippets,
+    });
+  }
+  catch (error) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
+        hint: typeof error === "object" && error !== null && "hint" in error ? error.hint : null,
+      },
+      { status: 500 }
+    );
+  }
 }
 
-async function fetchPopularSnippets(): Promise<Snippet[]> {
-  const { data, error } = await getSupabaseClient()
+async function getSnippetRecords(featuredOnly = false): Promise<Snippet[]> {
+  let query = getSupabaseClient()
     .from("Snippets")
     .select("id, slug, title, description, language, code, featured")
     .eq("verified", true)
-    .eq("featured", true)
     .order("id", { ascending: false });
 
+  if (featuredOnly) {
+    query = query.eq("featured", true);
+  }
+
+  const { data, error } = await query;
+
   if (error) {
-    throw new Error(`Failed to fetch popular snippets: ${error.message}`);
+    throw new Error(`Failed to fetch snippets: ${error.message}`);
   }
 
   return (data ?? []).map((record) => ({
@@ -68,7 +109,7 @@ export async function getPopularSnippets() {
     }
   }
 
-  const snippets = await fetchPopularSnippets();
+  const snippets = await getSnippetRecords(true);
 
   if (redis) {
     try {
@@ -89,15 +130,4 @@ export async function searchSnippets(query: string) {
 export async function getSnippetBySlug(slug: string) {
   const snippets = await getSnippetRecords();
   return snippets.find((snippet) => snippet.slug === slug);
-}
-
-export async function copyToClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  }
-  catch (error) {
-    console.error("Failed to copy text to clipboard:", error);
-    return false;
-  }
 }

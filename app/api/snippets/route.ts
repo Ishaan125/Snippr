@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
-import { filterSnippetsByQuery } from "@/lib/snippet-search";
+import { getSnippetsRoute } from "@/lib/snippets";
 import { snippetRateLimit } from "@/lib/rate-limit";
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+export async function GET(request: Request) {
+  return getSnippetsRoute(request);
 }
 
 export async function POST(request: Request) {
@@ -55,59 +59,6 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ success: true });
   } 
-  catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Unknown error",
-        hint: typeof error === "object" && error !== null && "hint" in error ? error.hint : null,
-      },
-      { status: 500 }
-    );
-  }
-}
-
-export async function GET(request: Request) {
-  try {
-    const supabase = getSupabaseClient();
-    const searchParams = new URL(request.url).searchParams;
-    const slug = searchParams.get("slug");
-    const searchQuery = searchParams.get("q");
-
-    if (slug !== null && !slug.trim()) {
-      return NextResponse.json({ success: false, error: "Slug cannot be empty." }, { status: 400 });
-    }
-
-    if (searchQuery !== null && !searchQuery.trim()) {
-      return NextResponse.json({ success: false, error: "Search query cannot be empty." }, { status: 400 });
-    }
-
-    if (slug && searchQuery !== null) {
-      return NextResponse.json({ success: false, error: "Use either slug or q, not both." }, { status: 400 });
-    }
-
-    let query = supabase.from("Snippets").select("*").order("id", { ascending: false }).eq("verified", true);
-
-    if (slug) {
-      query = query.eq("slug", slug).limit(1);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
-
-    if (slug && !data?.length) {
-      return NextResponse.json({ success: false, error: "Snippet not found." }, { status: 404 });
-    }
-
-    const snippets = data ?? [];
-    return NextResponse.json({
-      success: true,
-      data: searchQuery ? filterSnippetsByQuery(snippets, searchQuery) : snippets,
-    });
-  }
   catch (error) {
     return NextResponse.json(
       {
